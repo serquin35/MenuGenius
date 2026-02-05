@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Button } from '@/components/ui/button';
 import { Clock, CheckCircle2, XCircle, FileText, Download } from 'lucide-react';
 import { useState } from 'react';
+import { generateMenuPdf } from '@/utils/pdfGenerator';
 import {
     Dialog,
     DialogContent,
@@ -16,30 +17,66 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 interface MenuPreviewProps {
+    restaurantName?: string;
     menu: {
         id: string;
         content: {
-            tapas: Array<string | { name: string; description?: string }>;
-            plato_principal: {
+            // New Structure
+            primeros?: Array<{ nombre: string; descripcion?: string }>;
+            segundos?: Array<{ nombre: string; descripcion?: string }>;
+            postres?: Array<{ nombre: string; descripcion?: string }>;
+            maridaje?: string;
+
+            // Legacy Structure Compatibility
+            tapas?: Array<string | { name: string; description?: string }>;
+            plato_principal?: {
                 nombre: string;
                 descripcion?: string;
             };
-            postre: {
+            postre?: {
                 nombre: string;
                 descripcion?: string;
             };
-            bebidas: string[];
+            bebidas?: string[];
         };
         generation_date: string;
         status: 'pending' | 'approved' | 'rejected' | 'published';
         pdf_url?: string;
         rejection_reason?: string;
+        menu_type: string;
     };
     onApprove: (id: string) => void;
     onReject: (id: string, reason: string) => void;
 }
 
-export function MenuPreview({ menu, onApprove, onReject }: MenuPreviewProps) {
+export function MenuPreview({ menu, onApprove, onReject, restaurantName = "Restaurante" }: MenuPreviewProps) {
+    const handleDownloadPdf = async () => {
+        try {
+            const blob = await generateMenuPdf({
+                restaurantName: restaurantName,
+                date: menu.generation_date,
+                type: menu.menu_type,
+                content: {
+                    primeros: menu.content.primeros || [],
+                    segundos: menu.content.segundos || [],
+                    postres: menu.content.postres || [],
+                    bebidas: menu.content.bebidas || []
+                },
+                price: "15,00€" // Precio fijo o pasarlo por props
+            });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `menu-${menu.generation_date}.pdf`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        } catch (error) {
+            console.error("Error generating PDF:", error);
+            alert("Error al generar el PDF");
+        }
+    };
+
     const [rejectReason, setRejectReason] = useState("");
     const [isRejectOpen, setIsRejectOpen] = useState(false);
 
@@ -72,68 +109,92 @@ export function MenuPreview({ menu, onApprove, onReject }: MenuPreviewProps) {
                 </div>
             </CardHeader>
             <CardContent className="p-6 space-y-8 bg-paper-texture">
-                {/* Sección Tapas */}
+                {/* Primeros Platos */}
                 <section className="space-y-3">
                     <h3 className="text-lg font-serif font-semibold text-primary border-b border-primary/20 pb-2">
-                        Tapas Tradicionales
+                        Primeros a Elegir
                     </h3>
                     <ul className="grid gap-2">
-                        {menu.content.tapas.map((tapa: any, idx) => (
+                        {menu.content.primeros?.map((plato: any, idx: number) => (
                             <li key={idx} className="flex flex-col gap-1 text-foreground/90">
                                 <div className="flex items-baseline gap-2">
                                     <span className="w-1.5 h-1.5 rounded-full bg-accent/40" />
-                                    <span className="font-medium">{typeof tapa === 'string' ? tapa : tapa.name}</span>
+                                    <span className="font-medium">{plato.nombre || plato.name}</span>
                                 </div>
-                                {typeof tapa !== 'string' && tapa.description && (
-                                    <span className="text-sm text-muted-foreground pl-4">{tapa.description}</span>
+                                {(plato.descripcion || plato.description) && (
+                                    <span className="text-sm text-muted-foreground pl-4">{plato.descripcion || plato.description}</span>
                                 )}
+                            </li>
+                        ))}
+                        {/* Fallback for old Menu structure compatibility */}
+                        {menu.content.tapas?.map((tapa: any, idx: number) => (
+                            <li key={`old-tapa-${idx}`} className="flex flex-col gap-1 text-foreground/90 opacity-70">
+                                <span className="text-xs text-muted-foreground">[Formato Antiguo]</span>
+                                <span className="font-medium">{typeof tapa === 'string' ? tapa : tapa.name}</span>
                             </li>
                         ))}
                     </ul>
                 </section>
 
-                {/* Sección Principal */}
+                {/* Segundos Platos */}
                 <section className="space-y-3">
                     <h3 className="text-lg font-serif font-semibold text-primary border-b border-primary/20 pb-2">
-                        Plato Principal
+                        Segundos a Elegir
                     </h3>
-                    <div className="bg-secondary/5 p-4 rounded-lg border border-border/50">
-                        <h4 className="font-semibold text-lg text-secondary mb-1">
-                            {menu.content.plato_principal.nombre}
-                        </h4>
-                        {menu.content.plato_principal.descripcion && (
-                            <p className="text-sm text-muted-foreground italic">
-                                {menu.content.plato_principal.descripcion}
-                            </p>
+                    <ul className="grid gap-2">
+                        {menu.content.segundos?.map((plato: any, idx: number) => (
+                            <li key={idx} className="flex flex-col gap-1 text-foreground/90">
+                                <div className="flex items-baseline gap-2">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-accent/40" />
+                                    <span className="font-medium">{plato.nombre}</span>
+                                </div>
+                                {plato.descripcion && (
+                                    <span className="text-sm text-muted-foreground pl-4">{plato.descripcion}</span>
+                                )}
+                            </li>
+                        ))}
+                        {/* Fallback for old Menu structure */}
+                        {menu.content.plato_principal && !menu.content.segundos && (
+                            <li className="flex flex-col gap-1 text-foreground/90 opacity-70">
+                                <span className="font-medium">{menu.content.plato_principal.nombre}</span>
+                                <span className="text-sm text-muted-foreground pl-4">{menu.content.plato_principal.descripcion}</span>
+                            </li>
                         )}
-                    </div>
+                    </ul>
                 </section>
 
                 <div className="grid grid-cols-2 gap-8">
-                    {/* Postre */}
+                    {/* Postres */}
                     <section className="space-y-3">
                         <h3 className="text-lg font-serif font-semibold text-primary border-b border-primary/20 pb-2">
-                            Postre
+                            Postre o Café
                         </h3>
-                        <div className="text-foreground/90">
-                            <p className="font-medium">{menu.content.postre.nombre}</p>
-                            {menu.content.postre.descripcion && (
-                                <p className="text-sm text-muted-foreground mt-1">
-                                    {menu.content.postre.descripcion}
-                                </p>
+                        <ul className="grid gap-1">
+                            {menu.content.postres?.map((postre: any, idx: number) => (
+                                <li key={idx} className="text-foreground/90">
+                                    <p className="font-medium">{postre.nombre}</p>
+                                    {postre.descripcion && <p className="text-sm text-muted-foreground">{postre.descripcion}</p>}
+                                </li>
+                            ))}
+                            {/* Fallback */}
+                            {menu.content.postre && !menu.content.postres && (
+                                <li className="text-foreground/90">
+                                    <p className="font-medium">{menu.content.postre.nombre}</p>
+                                </li>
                             )}
-                        </div>
+                        </ul>
                     </section>
 
                     {/* Bebidas */}
                     <section className="space-y-3">
                         <h3 className="text-lg font-serif font-semibold text-primary border-b border-primary/20 pb-2">
-                            Sugerencia de Bodega
+                            Bebida Incluida
                         </h3>
                         <ul className="space-y-1 text-sm text-muted-foreground">
-                            {menu.content.bebidas.map((bebida, idx) => (
+                            {menu.content.bebidas?.map((bebida: string, idx: number) => (
                                 <li key={idx}>• {bebida}</li>
                             ))}
+                            {menu.content.maridaje && <li>• {menu.content.maridaje}</li>}
                         </ul>
                     </section>
                 </div>
@@ -200,8 +261,12 @@ export function MenuPreview({ menu, onApprove, onReject }: MenuPreviewProps) {
                     </>
                 )}
 
-                {menu.status === 'published' && menu.pdf_url && (
-                    <Button variant="outline" className="ml-auto border-accent-olive text-accent-olive hover:bg-accent-olive/10">
+                {(menu.status === 'published' || menu.status === 'approved') && (
+                    <Button
+                        variant="outline"
+                        className="ml-auto border-accent-olive text-accent-olive hover:bg-accent-olive/10"
+                        onClick={handleDownloadPdf}
+                    >
                         <Download className="w-4 h-4 mr-2" />
                         Descargar PDF
                     </Button>

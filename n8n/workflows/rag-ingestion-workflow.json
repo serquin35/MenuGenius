@@ -749,13 +749,13 @@
             {
               "id": "24c275ee-aef2-4b03-bf22-4ca69aa05e98",
               "name": "serverUrl",
-              "value": "=https://api.telegram.org/bot7995046653:AAHc1sY-VIcoiwGiKtPiPQVAcyC0qctpKl4",
+              "value": "=https://api.telegram.org/bot{{ $env.TELEGRAM_BOT_TOKEN }}",
               "type": "string"
             },
             {
               "id": "13f6d482-fb2d-42a2-958e-e82273d6679c",
               "name": "apiKey",
-              "value": "=7995046653:AAHc1sY-VIcoiwGiKtPiPQVAcyC0qctpKl4",
+              "value": "={{ $env.TELEGRAM_BOT_TOKEN }}",
               "type": "string"
             },
             {
