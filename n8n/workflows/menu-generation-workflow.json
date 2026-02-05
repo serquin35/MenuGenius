@@ -1,0 +1,214 @@
+{
+    "name": "MenuGenius - Menu Generation (Qdrant RAG)",
+    "nodes": [
+        {
+            "parameters": {
+                "rule": {
+                    "interval": [
+                        {
+                            "field": "hours",
+                            "minutes": 0,
+                            "hour": 8
+                        }
+                    ]
+                }
+            },
+            "name": "Daily Trigger @ 8AM",
+            "type": "n8n-nodes-base.cron",
+            "typeVersion": 1,
+            "position": [
+                100,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "operation": "executeQuery",
+                "query": "SELECT * FROM ingredients WHERE availability_status = 'IN_STOCK';"
+            },
+            "name": "Get Ingredients",
+            "type": "n8n-nodes-base.postgres",
+            "typeVersion": 1,
+            "position": [
+                300,
+                300
+            ],
+            "credentials": {
+                "postgres": {
+                    "id": "YOUR_POSTGRES_CREDENTIAL_ID",
+                    "name": "Postgres"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "jsCode": "const ingredients = $input.all().map(i => i.json.name).join(', ');\nconst date = new Date();\nconst day = date.getDay();\nconst isWeekend = (day === 0 || day === 6);\nconst season = 'winter'; // Could be dynamic based on month\n\nreturn {\n  ingredients,\n  isWeekend,\n  season,\n  date: date.toISOString().split('T')[0]\n};"
+            },
+            "name": "Prepare Context",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 1,
+            "position": [
+                500,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "model": "text-embedding-ada-002",
+                "text": "={{ $json.season }} menu spanish cuisine {{ $json.isWeekend ? 'special weekend' : 'daily menu' }} with {{ $json.ingredients }}"
+            },
+            "name": "Embed Query",
+            "type": "n8n-nodes-base.openAiEmbeddings",
+            "typeVersion": 1,
+            "position": [
+                700,
+                300
+            ],
+            "credentials": {
+                "openAiApi": {
+                    "id": "YOUR_OPENAI_CREDENTIAL_ID",
+                    "name": "OpenAI account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "operation": "search",
+                "collection": "menugenius_knowledge",
+                "vector": "={{ $json.embedding }}",
+                "limit": 5,
+                "filter": "={ \"must\": [ { \"key\": \"metadata.season\", \"match\": { \"value\": \"{{ $node['Prepare Context'].json.season }}\" } } ] }"
+            },
+            "name": "Qdrant Retrieval",
+            "type": "n8n-nodes-base.qdrant",
+            "typeVersion": 1,
+            "position": [
+                900,
+                300
+            ],
+            "credentials": {
+                "qdrantApi": {
+                    "id": "YOUR_QDRANT_CREDENTIAL_ID",
+                    "name": "Qdrant Api"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "model": "gpt-4o",
+                "messages": {
+                    "values": [
+                        {
+                            "role": "system",
+                            "content": "You are an expert Spanish chef. Generate a menu based on the available ingredients and the following culinary inspiration."
+                        },
+                        {
+                            "role": "user",
+                            "content": "Context: {{ $node['Qdrant Retrieval'].json.result.map(r => r.payload.content).join('\\n---\\n') }}\n\nAvailable Ingredients: {{ $node['Prepare Context'].json.ingredients }}\n\nTask: Create a {{ $node['Prepare Context'].json.isWeekend ? 'Weekend' : 'Daily' }} menu for {{ $node['Prepare Context'].json.date }}. Return JSON format with sections: starters, main, dessert."
+                        }
+                    ]
+                }
+            },
+            "name": "Generate Menu GPT-4o",
+            "type": "n8n-nodes-base.openAi",
+            "typeVersion": 1,
+            "position": [
+                1100,
+                300
+            ],
+            "credentials": {
+                "openAiApi": {
+                    "id": "YOUR_OPENAI_CREDENTIAL_ID",
+                    "name": "OpenAI account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "operation": "executeQuery",
+                "query": "INSERT INTO menus (restaurant_id, generation_date, content, status) VALUES ('00000000-0000-0000-0000-000000000001', '{{ $node[\"Prepare Context\"].json.date }}', '{{ JSON.stringify($json) }}', 'pending') RETURNING id;"
+            },
+            "name": "Save Draft Menu",
+            "type": "n8n-nodes-base.postgres",
+            "typeVersion": 1,
+            "position": [
+                1300,
+                300
+            ],
+            "credentials": {
+                "postgres": {
+                    "id": "YOUR_POSTGRES_CREDENTIAL_ID",
+                    "name": "Postgres"
+                }
+            }
+        }
+    ],
+    "connections": {
+        "Daily Trigger @ 8AM": {
+            "main": [
+                [
+                    {
+                        "node": "Get Ingredients",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get Ingredients": {
+            "main": [
+                [
+                    {
+                        "node": "Prepare Context",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Prepare Context": {
+            "main": [
+                [
+                    {
+                        "node": "Embed Query",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Embed Query": {
+            "main": [
+                [
+                    {
+                        "node": "Qdrant Retrieval",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Qdrant Retrieval": {
+            "main": [
+                [
+                    {
+                        "node": "Generate Menu GPT-4o",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Generate Menu GPT-4o": {
+            "main": [
+                [
+                    {
+                        "node": "Save Draft Menu",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    }
+}

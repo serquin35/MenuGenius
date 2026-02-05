@@ -1,0 +1,272 @@
+/* MenuGenius - Paleta de Colores Tema Madera Histórica */
+
+:root {
+  /* ========================================
+     COLORES PRINCIPALES - TONOS MADERA
+     ======================================== */
+  
+  /* Maderas oscuras - Para headers, navegación */
+  --wood-darkest: #2C1810;    /* Madera muy oscura (ébano) */
+  --wood-dark: #3E2723;       /* Madera oscura (caoba) */
+  --wood-medium: #5D4037;     /* Madera media (nogal) */
+  
+  /* Maderas claras - Para contenido, cards */
+  --wood-light: #8D6E63;      /* Madera clara (roble) */
+  --wood-pale: #BCAAA4;       /* Madera pálida (pino) */
+  --wood-lightest: #D7CCC8;   /* Madera muy clara (abedul) */
+  
+  /* ========================================
+     ACENTOS - TONOS CÁLIDOS HISTÓRICOS
+     ======================================== */
+  
+  --accent-amber: #D4A574;      /* Ámbar dorado - Para CTAs principales */
+  --accent-terracotta: #C17767; /* Terracota - Para alertas cálidas */
+  --accent-cream: #F5E6D3;      /* Crema - Para fondos suaves */
+  --accent-copper: #B87333;     /* Cobre - Para elementos metálicos */
+  --accent-olive: #7CB342;      /* Verde oliva - Para success states */
+  
+  /* ========================================
+     FONDOS
+     ======================================== */
+  
+  --bg-primary: #FFF8F0;        /* Fondo principal (papel antiguo) */
+  --bg-secondary: #F5E6D3;      /* Fondo secundario (pergamino) */
+  --bg-tertiary: #EFEBE9;       /* Fondo terciario (piedra clara) */
+  --bg-dark: #3E2723;           /* Fondo oscuro (madera oscura) */
+  
+  /* ========================================
+     TEXTOS
+     ======================================== */
+  
+  --text-primary: #3E2723;      /* Texto principal (muy legible) */
+  --text-secondary: #5D4037;    /* Texto secundario */
+  --text-tertiary: #8D6E63;     /* Texto terciario (menos énfasis) */
+  --text-muted: #BCAAA4;        /* Texto deshabilitado */
+  --text-on-dark: #FFF8F0;      /* Texto sobre fondos oscuros */
+  
+  /* ========================================
+     ESTADOS Y FEEDBACK
+     ======================================== */
+  
+  /* Success - Verde oliva natural */
+  --success-bg: #E8F5E9;
+  --success-border: #7CB342;
+  --success-text: #558B2F;
+  
+  /* Warning - Naranja cálido */
+  --warning-bg: #FFF3E0;
+  --warning-border: #FFA726;
+  --warning-text: #F57C00;
+  
+  /* Error - Terracota */
+  --error-bg: #FFEBEE;
+  --error-border: #C17767;
+  --error-text: #C62828;
+  
+  /* Info - Azul apagado histórico */
+  --info-bg: #E3F2FD;
+  --info-border: #64B5F6;
+  --info-text: #1976D2;
+  
+  /* Pending - Ámbar */
+  --pending-bg: #FFF8E1;
+  --pending-border: #D4A574;
+  --pending-text: #F57F17;
+  
+  /* ========================================
+     BORDES Y SOMBRAS
+     ======================================== */
+  
+  --border-light: #D7CCC8;
+  --border-medium: #BCAAA4;
+  --border-dark: #8D6E63;
+  
+  /* Sombras suaves para efecto de profundidad */
+  --shadow-sm: 0 1px 2px rgba(62, 39, 35, 0.1);
+  --shadow-md: 0 4px 6px rgba(62, 39, 35, 0.15);
+  --shadow-lg: 0 10px 15px rgba(62, 39, 35, 0.2);
+  --shadow-xl: 0 20px 25px rgba(62, 39, 35, 0.25);
+  
+  /* ========================================
+     ESPACIADO Y TIPOGRAFÍA
+     ======================================== */
+  
+  /* Fuentes - Estilo clásico */
+  --font-serif: 'Playfair Display', 'Georgia', serif;
+  --font-sans: 'Inter', 'Helvetica Neue', sans-serif;
+  --font-mono: 'Courier New', monospace;
+  
+  /* Tamaños de fuente */
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px */
+  --text-lg: 1.125rem;   /* 18px */
+  --text-xl: 1.25rem;    /* 20px */
+  --text-2xl: 1.5rem;    /* 24px */
+  --text-3xl: 1.875rem;  /* 30px */
+  --text-4xl: 2.25rem;   /* 36px */
+  
+  /* Espaciado */
+  --spacing-xs: 0.25rem;  /* 4px */
+  --spacing-sm: 0.5rem;   /* 8px */
+  --spacing-md: 1rem;     /* 16px */
+  --spacing-lg: 1.5rem;   /* 24px */
+  --spacing-xl: 2rem;     /* 32px */
+  --spacing-2xl: 3rem;    /* 48px */
+  
+  /* ========================================
+     RADIOS DE BORDE
+     ======================================== */
+  
+  --radius-sm: 0.25rem;   /* 4px - Sutil */
+  --radius-md: 0.5rem;    /* 8px - Estándar */
+  --radius-lg: 0.75rem;   /* 12px - Suave */
+  --radius-xl: 1rem;      /* 16px - Muy redondeado */
+  --radius-full: 9999px;  /* Circular */
+  
+  /* ========================================
+     TRANSICIONES
+     ======================================== */
+  
+  --transition-fast: 150ms ease-in-out;
+  --transition-base: 250ms ease-in-out;
+  --transition-slow: 350ms ease-in-out;
+}
+
+/* ========================================
+   CLASES UTILITARIAS
+   ======================================== */
+
+/* Fondos de madera */
+.bg-wood-dark { background-color: var(--wood-dark); }
+.bg-wood-medium { background-color: var(--wood-medium); }
+.bg-wood-light { background-color: var(--wood-light); }
+.bg-wood-pale { background-color: var(--wood-pale); }
+
+/* Textos de madera */
+.text-wood-dark { color: var(--wood-dark); }
+.text-wood-medium { color: var(--wood-medium); }
+.text-wood-light { color: var(--wood-light); }
+
+/* Acentos */
+.bg-accent-amber { background-color: var(--accent-amber); }
+.bg-accent-terracotta { background-color: var(--accent-terracotta); }
+.text-accent-amber { color: var(--accent-amber); }
+.text-accent-copper { color: var(--accent-copper); }
+
+/* Bordes */
+.border-wood { border-color: var(--border-medium); }
+.border-wood-dark { border-color: var(--border-dark); }
+
+/* Sombras */
+.shadow-wood-sm { box-shadow: var(--shadow-sm); }
+.shadow-wood-md { box-shadow: var(--shadow-md); }
+.shadow-wood-lg { box-shadow: var(--shadow-lg); }
+
+/* ========================================
+   COMPONENTES ESPECÍFICOS
+   ======================================== */
+
+/* Card estilo madera antigua */
+.card-wood {
+  background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+/* Botón principal (CTA) */
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-amber) 0%, var(--accent-copper) 100%);
+  color: var(--text-on-dark);
+  border: none;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  transition: all var(--transition-base);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Botón secundario */
+.btn-secondary {
+  background: transparent;
+  color: var(--wood-dark);
+  border: 2px solid var(--border-dark);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  transition: all var(--transition-base);
+}
+
+.btn-secondary:hover {
+  background: var(--wood-dark);
+  color: var(--text-on-dark);
+}
+
+/* Header estilo madera oscura */
+.header-wood {
+  background: linear-gradient(180deg, var(--wood-darkest) 0%, var(--wood-dark) 100%);
+  color: var(--text-on-dark);
+  border-bottom: 3px solid var(--accent-copper);
+}
+
+/* Badge de estado */
+.badge-pending {
+  background: var(--pending-bg);
+  color: var(--pending-text);
+  border: 1px solid var(--pending-border);
+}
+
+.badge-approved {
+  background: var(--success-bg);
+  color: var(--success-text);
+  border: 1px solid var(--success-border);
+}
+
+.badge-rejected {
+  background: var(--error-bg);
+  color: var(--error-text);
+  border: 1px solid var(--error-border);
+}
+
+/* ========================================
+   EFECTOS DE TEXTURA MADERA
+   ======================================== */
+
+/* Textura sutil de madera (opcional) */
+.wood-texture {
+  background-image: 
+    linear-gradient(90deg, rgba(62, 39, 35, 0.03) 1px, transparent 1px),
+    linear-gradient(rgba(62, 39, 35, 0.03) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Veta de madera (para headers especiales) */
+.wood-grain {
+  background: 
+    linear-gradient(135deg, var(--wood-dark) 0%, var(--wood-medium) 50%, var(--wood-dark) 100%);
+  position: relative;
+}
+
+.wood-grain::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 2px,
+      rgba(255, 255, 255, 0.03) 2px,
+      rgba(255, 255, 255, 0.03) 4px
+    );
+  pointer-events: none;
+}

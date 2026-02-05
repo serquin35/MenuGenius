@@ -1,0 +1,196 @@
+{
+    "name": "Reference Scraper Pipeline",
+    "nodes": [
+        {
+            "parameters": {
+                "httpMethod": "POST",
+                "path": "ingest-reference",
+                "options": {}
+            },
+            "id": "webhook-trigger",
+            "name": "Webhook Ingest",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 1,
+            "position": [
+                460,
+                300
+            ],
+            "webhookId": "ingest-reference"
+        },
+        {
+            "parameters": {
+                "model": "gpt-4-turbo-preview",
+                "messages": {
+                    "message": [
+                        {
+                            "role": "system",
+                            "content": "You are an expert culinary data extractor. \nYou will receive raw text from a website (recipe blog, restaurant menu, guide).\nExtract the following fields into a pure JSON object:\n- name: Name of the dish or cocktail.\n- ingredients: Array of main ingredients.\n- history: Brief history or curiosity about the item (if present).\n- estimated_price_madrid: Estimated price in Madrid (number or range string), if mentioned or inferable (otherwise null).\n- type: 'dish' or 'cocktail'.\n\nReturn ONLY the JSON. No markdown formatting."
+                        },
+                        {
+                            "role": "user",
+                            "content": "URL: {{ $json.body.url }}\nTITLE: {{ $json.body.title }}\nCONTENT:\n{{ $json.body.content }}"
+                        }
+                    ]
+                },
+                "jsonOutput": true
+            },
+            "id": "openai-extractor",
+            "name": "Extract Metadata",
+            "type": "n8n-nodes-base.openAi",
+            "typeVersion": 1,
+            "position": [
+                680,
+                300
+            ],
+            "credentials": {
+                "openAiApi": {
+                    "id": "KzFxOuQEjV23LyRC",
+                    "name": "OpenAi account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "mode": "insert",
+                "qdrantCollection": {
+                    "__rl": true,
+                    "value": "menugenius_knowledge",
+                    "mode": "list",
+                    "cachedResultName": "menugenius_knowledge"
+                },
+                "options": {}
+            },
+            "id": "qdrant-insert",
+            "name": "Vector Store",
+            "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+            "typeVersion": 1,
+            "position": [
+                1100,
+                300
+            ],
+            "credentials": {
+                "qdrantApi": {
+                    "id": "td8SN9eZP0Os48rh",
+                    "name": "QdrantApi account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "options": {}
+            },
+            "id": "embeddings",
+            "name": "Embeddings OpenAI",
+            "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+            "typeVersion": 1,
+            "position": [
+                1100,
+                500
+            ],
+            "credentials": {
+                "openAiApi": {
+                    "id": "KzFxOuQEjV23LyRC",
+                    "name": "OpenAi account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "chunkSize": 1000,
+                "chunkOverlap": 100
+            },
+            "id": "text-splitter",
+            "name": "Text Splitter",
+            "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+            "typeVersion": 1,
+            "position": [
+                1260,
+                500
+            ]
+        },
+        {
+            "parameters": {
+                "text": "={{ JSON.stringify($json.output) }}",
+                "options": {
+                    "metadata": {
+                        "metadataValues": [
+                            {
+                                "name": "source",
+                                "value": "={{ $('Webhook Ingest').item.json.body.url }}"
+                            },
+                            {
+                                "name": "type",
+                                "value": "reference_scrape"
+                            }
+                        ]
+                    }
+                }
+            },
+            "id": "data-loader",
+            "name": "Prepare Data",
+            "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+            "typeVersion": 1,
+            "position": [
+                900,
+                300
+            ]
+        }
+    ],
+    "connections": {
+        "Webhook Ingest": {
+            "main": [
+                [
+                    {
+                        "node": "Extract Metadata",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Extract Metadata": {
+            "main": [
+                [
+                    {
+                        "node": "Prepare Data",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Prepare Data": {
+            "main": [
+                [
+                    {
+                        "node": "Vector Store",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Embeddings OpenAI": {
+            "ai_embedding": [
+                [
+                    {
+                        "node": "Vector Store",
+                        "type": "ai_embedding",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Text Splitter": {
+            "ai_textSplitter": [
+                [
+                    {
+                        "node": "Prepare Data",
+                        "type": "ai_textSplitter",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    }
+}

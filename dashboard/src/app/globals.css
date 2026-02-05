@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 50% 97%;
+    /* #FFF8F0 */
+    --foreground: 13 38% 22%;
+    /* #3E2723 */
+
+    --card: 40 50% 97%;
+    /* #FFF8F0 */
+    --card-foreground: 13 38% 22%;
+    /* #3E2723 */
+
+    --popover: 40 50% 97%;
+    --popover-foreground: 13 38% 22%;
+
+    --primary: 31 53% 64%;
+    /* #D4A574 (Amber) */
+    --primary-foreground: 40 50% 97%;
+
+    --secondary: 13 38% 22%;
+    /* #3E2723 (Wood Dark) */
+    --secondary-foreground: 40 50% 97%;
+
+    --muted: 15 14% 85%;
+    /* #D7CCC8 */
+    --muted-foreground: 13 26% 31%;
+    /* #5D4037 */
+
+    --accent: 14 42% 58%;
+    /* #C17767 (Terracotta) */
+    --accent-foreground: 40 50% 97%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 15 14% 75%;
+    /* #BCAAA4 */
+    --input: 15 14% 75%;
+    --ring: 31 53% 64%;
+
+    --radius: 0.75rem;
+
+    /* Fuentes Custom */
+    --font-playfair: 'Playfair Display', serif;
+    --font-inter: 'Inter', sans-serif;
+  }
+
+  .dark {
+    --background: 13 38% 22%;
+    /* #3E2723 */
+    --foreground: 40 50% 97%;
+    /* #FFF8F0 */
+
+    --card: 13 38% 22%;
+    --card-foreground: 40 50% 97%;
+
+    --popover: 13 38% 22%;
+    --popover-foreground: 40 50% 97%;
+
+    --primary: 31 53% 64%;
+    --primary-foreground: 13 38% 22%;
+
+    --secondary: 40 50% 97%;
+    --secondary-foreground: 13 38% 22%;
+
+    --muted: 13 26% 31%;
+    --muted-foreground: 15 14% 85%;
+
+    --accent: 14 42% 58%;
+    --accent-foreground: 40 50% 97%;
+
+    --destructive: 0 62% 30%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 13 26% 31%;
+    --input: 13 26% 31%;
+    --ring: 31 53% 64%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-serif;
+  }
+}
